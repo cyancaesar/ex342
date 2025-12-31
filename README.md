@@ -1,0 +1,1 @@
+This repository contains my personal notes for Linux Diagnostics and Troubleshooting.

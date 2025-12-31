@@ -1,0 +1,2 @@
+- `sosreport` gathers log files, configuration files for Red Hat support
+- `redhat-support-tool` allows subscribers to get information from the knowledge base
