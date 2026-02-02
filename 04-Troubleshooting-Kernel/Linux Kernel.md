@@ -29,3 +29,45 @@ Preparing a remote core dump location:
 
 `makedumpfile` to make a dump
 
+## kdump 
+
+kdump triggers when the kernel encounters an unrecoverable software or hardware error. Some `sysctl` parameters can be set to trigger kdump:
+- `vm.panic_on_oom=1`
+- `kernel.hung_task_timeout_secs=120`
+- `kernel.softlockup_panic=1`
+- `kernel.panic_on_io_nmi=1`
+
+Test these using Magic SysRq and you can enable it `kernel.sysrq=1`.
+- `echo h > /proc/sysrq-trigger` to dump help to dmesg
+- `echo c > /proc/sysrq-trigger` to hand a system
+
+```sh
+echo 1 > /proc/sys/vm/panic_on_oom
+echo "kernel.sysrq = 1" >> /etc/sysctl.d/99-sysctl.conf
+sysctl --system
+echo h > /proc/sysrq-trigger
+dmesg | tail -1
+```
+
+To analyze kernel crash dumps:
+- Install kernel-debuginfo packages that match the kernel that was dumped
+	- Find the version `strings vmcore | head`
+- Install the crash package
+- Use `crash` with two arguments: the name of the debug kernel file, and the name of the crash file
+	- `crash /usr/lib/debug/lib/modules/$(uname -r)/vmlinux/var/crash/<ID>/vmcore`
+- From within the crash environment, use different commands
+	- `files <PID>` will show files that were open for specific processes
+	- `ps` shows a list of all processes that were running
+	- `fuser <PATHNAME>` shows which processes were open on a specific path
+
+```
+Verify the /etc/default/grub has `crashkernel=auto`, configured with system-config-kdump.
+
+Make the grub config `grub2-mkconfig -o /boot/grub2/grub.cfg`
+
+Ensure the kdump configs `/etc/kdump.conf` 
+
+Ensure the service is started `systemctl status kdump`
+
+echo c > /proc/sysrq-trigger
+```
